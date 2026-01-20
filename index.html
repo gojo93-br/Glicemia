@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gabriel - Família</title>
+<meta name="theme-color" content="#2a0e36">
+
+<!-- Fontes: Quicksand (Fofa e Arredondada) -->
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+
+<style>
+:root {
+/* Cores Mais Vivas e Fofas */
+--bg-deep: #1a0524;
+--bg-gradient-1: #4a148c;
+--bg-gradient-2: #d500f9;
+--bg-gradient-3: #ff6e40;
+
+--glass-bg: rgba(46, 2, 73, 0.4);
+--glass-border: 1px solid rgba(255, 255, 255, 0.25);
+--glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+
+--primary: #ff80ab; /* Rosa Pastel Neon */
+--accent: #f50057; /* Rosa Forte */
+--text-main: #ffffff;
+--text-muted: #e1bee7;
+
+--success: #69f0ae;
+--danger: #ff5252;
+--warning: #ffd740;
+}
+
+* {box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+body {
+background-color: var(--bg-deep);
+background-image: radial-gradient(circle at 20% 30%, rgba(255, 128, 171, 0.3), transparent 40%),
+radial-gradient(circle at 80% 70%, rgba(245, 0, 87, 0.2), transparent 40%);
+color: var(--text-main);
+min-height: 100vh;
+overflow-x: hidden;
+padding-bottom: 100px;
+position: relative;
+}
+
+/* --- ELEMENTOS FLUTUANTES NO FUNDO (DECORAÇÃO) --- */
+.floating-orb {
+position: absolute;
+border-radius: 50%;
+filter: blur(60px);
+z-index: 0;
+animation: floatOrb 15s ease-in-out infinite;
+opacity: 0.6;
+}
+.orb-1 {top: 10%; left: 20%; width: 200px; height: 200px; background: var(--bg-gradient-2); animation-delay: 0s; }
+.orb-2 {bottom: 20%; right: 10%; width: 150px; height: 150px; background: var(--bg-gradient-3); animation-delay: -5s; }
+.orb-3 {top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100px; height: 100px; background: #7c4dff; animation-delay: -10s; }
+
+@keyframes floatOrb {
+0% {transform: translateY(0) scale(1); }
+50% {transform: translateY(-30px) scale(1.1); }
+100% {transform: translateY(0) scale(1); }
+}
+
+/* --- COMPONENTES GERAIS --- */
+.glass-card {
+background: var(--glass-bg);
+backdrop-filter: blur(16px);
+-webkit-backdrop-filter: blur(16px);
+border-radius: 30px;
+border: var(--glass-border);
+box-shadow: var(--glass-shadow), 0 0 20px rgba(255, 80, 171, 0.1);
+padding: 25px;
+margin-bottom: 25px;
+position: relative;
+z-index: 10;
+transition: transform 0.3s ease;
+}
+.glass-card:hover {transform: translateY(-2px); }
+
+/* --- LOGIN --- */
+#login-screen {
+position: fixed; inset: 0;
+background: var(--bg-deep);
+z-index: 2000;
+display: flex; flex-direction: column;
+justify-content: center; align-items: center;
+padding: 20px;
+}
+.login-mascote { font-size: 5rem; margin-bottom: 20px; animation: bounce 2s infinite; display: inline-block; }
+
+input {
+width: 100%; padding: 16px;
+background: rgba(0,0,0,0.3);
+border: 2px solid rgba(255,255,255,0.1);
+border-radius: 20px;
+color: white; font-size: 1rem;
+margin-bottom: 15px; outline: none;
+transition: all 0.3s;
+}
+input:focus {
+border-color: var(--primary);
+background: rgba(255,255,255,0.05);
+box-shadow: 0 0 15px rgba(255, 128, 171, 0.3);
+transform: scale(1.02);
+}
+
+.btn-main {
+background: linear-gradient(135deg, #ff4081, #d500f9);
+border: none; width: 100%; padding: 18px;
+border-radius: 20px;
+color: white; font-size: 1.2rem;
+font-weight: 800; cursor: pointer;
+box-shadow: 0 10px 20px rgba(213, 0, 249, 0.4);
+transition: transform 0.2s, box-shadow 0.2s;
+letter-spacing: 1px;
+}
+.btn-main:active { transform: scale(0.96); }
+
+/* --- CABEÇALHO --- */
+.app-header {
+display: flex; justify-content: space-between; align-items: center;
+padding: 20px 30px;
+position: relative; z-index: 10;
+}
+.greeting h1 { font-size: 1.6rem; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+.greeting span { color: var(--primary); }
+
+.btn-magic {
+background: rgba(255, 255, 255, 0.1);
+border: 1px solid var(--primary);
+padding: 10px 20px; border-radius: 30px;
+color: var(--primary); font-weight: bold;
+cursor: pointer; backdrop-filter: blur(5px);
+transition: all 0.3s;
+}
+.btn-magic:hover { background: var(--primary); color: white; box-shadow: 0 0 15px var(--primary); }
+
+/* --- ABAS (PÍLULAS) --- */
+.tabs-container { display: flex; justify-content: center; margin-bottom: 25px; padding: 0 30px; position: relative; z-index: 10; }
+.tab-wrapper {
+background: rgba(0,0,0,0.4);
+padding: 5px;
+border-radius: 30px;
+display: flex;
+width: 100%;
+backdrop-filter: blur(10px);
+border: 1px solid rgba(255,255,255,0.1);
+}
+.tab-btn {
+flex: 1; padding: 14px;
+border: none; background: transparent;
+color: var(--text-muted); font-size: 0.9rem; font-weight: 700;
+cursor: pointer; text-align: center;
+border-radius: 25px;
+transition: all 0.3s ease;
+}
+.tab-btn.active {
+background: var(--primary);
+color: white;
+box-shadow: 0 5px 15px rgba(213, 0, 249, 0.4);
+}
+
+/* --- CONTEÚDO DAS ABAS --- */
+.tab-content { display: none; animation: slideUp 0.5s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.tab-content.active { display: block; }
+
+@keyframes slideUp {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- PAINEL (GRANDE NÚMERO) --- */
+.main-display {
+display: flex; flex-direction: column; align-items: center; justify-content: center;
+text-align: center;
+background: linear-gradient(145deg, rgba(255, 64, 129, 0.3), rgba(74, 20, 140, 0.3));
+border: 1px solid rgba(255,255,255,0.2);
+box-shadow: inset 0 0 30px rgba(0,0,0,0.2);
+}
+
+.glucose-big {
+font-size: 5rem; font-weight: 800; line-height: 1;
+margin: 10px 0;
+text-shadow: 0 0 40px var(--glow-color, rgba(255,255,255,0.2));
+transition: color 0.5s ease;
+position: relative;
+}
+
+/* Animação de pulso na seta */
+.arrow-wrapper { font-size: 3.5rem; margin: 10px 0; animation: pulse 2s infinite; }
+
+.status-badge {
+font-size: 0.9rem; text-transform: uppercase; padding: 8px 24px; border-radius: 50px;
+background: rgba(255,255,255,0.15); backdrop-filter: blur(5px);
+margin-top: 15px; letter-spacing: 2px; font-weight: 700;
+border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* --- MINI ÁREA DO GRÁFICO --- */
+.connector-area {
+background: rgba(0,0,0,0.3); border-radius: 25px; padding: 15px; margin-bottom: 25px;
+border: 1px solid rgba(255,255,255,0.05);
+display: flex; align-items: center; gap: 15px;
+}
+.connector-info h4 { font-size: 0.9rem; margin-bottom: 2px; color: var(--text-muted); }
+.connector-info p { font-size: 0.75rem; color: rgba(255,255,255,0.5); }
+
+/* --- ÁREA DO GRÁFICO --- */
+.chart-container { position: relative; height: 300px; width: 100%; margin-top: 20px; }
+
+/* --- ÁREA DA TABELA --- */
+.header-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+select {
+background: rgba(0,0,0,0.4); color: white; border: 1px solid rgba(255,255,255,0.1);
+padding: 10px 20px; border-radius: 25px; outline: none; cursor: pointer;
+font-family: 'Quicksand', sans-serif; font-weight: 600;
+}
+
+.table-wrapper { overflow-x: auto; border-radius: 25px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 650px; }
+th {
+color: var(--primary); font-size: 0.8rem; text-transform: uppercase; padding: 15px 10px;
+text-align: center; background: rgba(0,0,0,0.4);
+position: sticky; top: 0; backdrop-filter: blur(5px);
+font-weight: 700;
+}
+td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+td input {
+padding: 10px 4px; margin: 0; background: transparent; border: 1px solid rgba(255,255,255,0.1);
+border-radius: 15px; font-size: 1rem; text-align: center;
+transition: background 0.3s, border-color 0.3s;
+}
+td input:focus { background: rgba(255,255,255,0.1); border-color: var(--primary); }
+
+/* Cores de Célula Suaves */
+.cell-high { background: linear-gradient(90deg, rgba(255, 82, 82, 0.15), transparent); }
+.cell-low { background: linear-gradient(90deg, rgba(255, 215, 64, 0.15), transparent); }
+.cell-ok { background: linear-gradient(90deg, rgba(105, 240, 174, 0.1), transparent); }
+
+/* --- NOVO ESTILO PARA SEGUIMENTO --- */
+.followup-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.2) 100%);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+.chart-wrapper-follow {
+    position: relative;
+    height: 350px;
+    width: 100%;
+}
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+.stat-box {
+    background: rgba(255,255,255,0.05);
+    padding: 15px;
+    border-radius: 15px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+.stat-box h5 { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 5px; }
+.stat-box span { font-size: 1.2rem; font-weight: bold; }
+.text-danger { color: var(--danger); text-shadow: 0 0 10px var(--danger); }
+.text-warning { color: var(--warning); text-shadow: 0 0 10px var(--warning); }
+.text-success { color: var(--success); text-shadow: 0 0 10px var(--success); }
+
+@keyframes pulse {0% {transform: scale(1); opacity: 1; } 50% {transform: scale(1.1); opacity: 0.8; } 100% {transform: scale(1); opacity: 1; } }
+@keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-15px);} 60% {transform: translateY(-7px);} }
+</style>
+</head>
+<body>
+
+<!-- FUNDO DECORADO -->
+<div class="floating-orb orb-1"></div>
+<div class="floating-orb orb-2"></div>
+<div class="floating-orb orb-3"></div>
+
+<!-- TELA DE LOGIN -->
+<div id="login-screen">
+    <div class="login-mascote">💜</div>
+    <div class="glass-card" style="max-width: 360px; width: 100%;">
+        <h2 style="text-align: center; margin-bottom: 5px; font-size: 1.8rem;">Acesso Família</h2>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px;">Seu espaço seguro e fofo</p>
+        <input type="text" id="user" placeholder="Usuário (Gabriel)">
+        <input type="password" id="pass" placeholder="Senha (220617)">
+        <button class="btn-main" onclick="app.login()">ENTRAR 💕</button>
+    </div>
+</div>
+
+<!-- APP PRINCIPAL -->
+<div id="app" style="display: none; position: relative; z-index: 10; max-width: 720px; margin: 0 auto;">
+
+<header class="app-header">
+    <div class="greeting">
+        <h1>Olá, <span>Família</span> 👋</h1>
+    </div>
+    <a href="medico.html" class="btn-magic">✨ Modo Médico</a>
+</header>
+
+<!-- NAVEGAÇÃO POR ABAS (PÍLULAS) -->
+<nav class="tabs-container">
+    <div class="tab-wrapper">
+        <button class="tab-btn active" onclick="app.switchTab('graph')" id="btn-graph">📈 Geral</button>
+        <button class="tab-btn" onclick="app.switchTab('data')" id="btn-data">📝 Tabela</button>
+        <button class="tab-btn" onclick="app.switchTab('followup')" id="btn-followup">🌈 Seguimento</button>
+    </div>
+</nav>
+
+<!-- ABA 1: GRÁFICO GERAL -->
+<div id="tab-graph" class="tab-content active">
+    <!-- EXIBIR BRILHO GIGANTE COM EFEITO -->
+    <section class="glass-card main-display">
+        <div class="arrow-wrapper" id="display-arrow">➖</div>
+        <div class="glucose-big" id="display-value">---</div>
+        <div class="status-badge" id="display-status">Aguardando...</div>
+    </section>
+
+    <!-- ÁREA CONECTORA -->
+    <div class="connector-area">
+        <div class="connector-info">
+            <h4>Tendência Agora</h4>
+            <p>Base 100 → Atual</p>
+        </div>
+        <div style="font-size: 2rem; filter: drop-shadow(0 0 10px white);" id="mini-arrow-display">➖</div>
+        <div style="height: 80px; width: 100%; max-width: 200px;"><canvas id="miniChart"></canvas></div>
+    </div>
+
+    <!-- GRÁFICO DIRETOR -->
+    <section class="glass-card">
+        <div style="margin-bottom: 10px;"><small style="color:var(--text-muted); font-weight: 600;">HISTÓRICO MENSAL</small></div>
+        <div class="chart-container"><canvas id="mainChart"></canvas></div>
+    </section>
+</div>
+
+<!-- ABA 2: TABELA -->
+<div id="tab-data" class="tab-content">
+    <section class="glass-card" style="padding: 20px;">
+        <div class="header-controls">
+            <h3>📝 Mapa Glicêmico</h3>
+            <select id="monthSelect" onchange="app.changeMonth(this.value)">
+                <option value="Janeiro">Janeiro</option>
+                <option value="Fevereiro">Fevereiro</option>
+                <option value="Março">Março</option>
+                <option value="Abril">Abril</option>
+                <option value="Maio">Maio</option>
+                <option value="Junho">Junho</option>
+                <option value="Julho">Julho</option>
+                <option value="Agosto">Agosto</option>
+                <option value="Setembro">Setembro</option>
+                <option value="Outubro">Outubro</option>
+                <option value="Novembro">Novembro</option>
+                <option value="Dezembro">Dezembro</option>
+            </select>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="border-radius: 20px 0 0 0;">Dia</th>
+                        <th>Jejum</th>
+                        <th>Pré Alm.</th>
+                        <th>Pós Alm.</th>
+                        <th>Pré Jan.</th>
+                        <th>Pós Jan.</th>
+                        <th>Dormir</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<!-- ABA 3: SEGUIMENTO (NOVO RECURSO) -->
+<div id="tab-followup" class="tab-content">
+    <section class="glass-card">
+        <div class="header-controls">
+            <h3>🌈 Linha do Tempo</h3>
+            <div id="followup-month-badge" style="color:var(--primary); font-weight:bold;">Mês Atual</div>
+        </div>
+        
+        <!-- Estatísticas Rápidas -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <h5>Altas</h5>
+                <span class="text-danger" id="stat-high">0</span>
+            </div>
+            <div class="stat-box">
+                <h5>Meta</h5>
+                <span class="text-success" id="stat-ok">0</span>
+            </div>
+            <div class="stat-box">
+                <h5>Baixas</h5>
+                <span class="text-warning" id="stat-low">0</span>
+            </div>
+        </div>
+
+        <!-- Gráfico Decorativo Focado -->
+        <div class="chart-wrapper-follow">
+            <canvas id="followUpChart"></canvas>
+        </div>
+        <p style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:15px;">
+            Visualização contínua dos níveis glicêmicos.<br>
+            <span style="color:var(--danger)">🔴 Alta</span> • <span style="color:var(--success)">🟢 Meta</span> • <span style="color:var(--warning)">🟡 Baixa</span>
+        </p>
+    </section>
+</div>
+
+</div>
+
+<script>
+// --- CONFIGURAÇÃO FIREBASE ---
+// ⚠️ COLE AQUI O CÓDIGO DO FIREBASE CONFIG ⚠️
+const firebaseConfig = {
+    apiKey: "AIzaSyC1WcpeHaGqx03uzXatDUuhM_kE4D1edws",
+    authDomain: "appglicemia-4c11b.firebaseapp.com",
+    databaseURL: "https://appglicemia-4c11b-default-rtdb.firebaseio.com",
+    projectId: "appglicemia-4c11b",
+    storageBucket: "appglicemia-4c11b.appspot.com",
+    messagingSenderId: "764199745145",
+    appId: "1:764199745145:web:787228f6e5234e2fb986a8"
+};
+
+// ⚠️ FIM DO CÓDIGO COPIADO ⚠️
+
+if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+const dbRef = firebase.database().ref('glicemia_data');
+
+// --- LÓGICA DO APP ---
+const app = {
+    currentMonth: "Janeiro",
+    chart: null,
+    miniChart: null,
+    followUpChart: null,
+    db: {},
+
+    init: function() {
+        // Conexão com a nuvem
+        dbRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                this.db = data;
+                console.log("Dados sincronizados com o carro! 💜");
+                this.renderTable();
+                this.updateDashboard();
+                if(this.chart) this.updateMainChart();
+                if(this.miniChart) this.updateMiniChart();
+                if(this.followUpChart) this.updateFollowUpChart();
+            } else {
+                this.createEmptyDB();
+            }
+        });
+
+        this.setMonth();
+        if(document.getElementById('mainChart')) this.initMainChart();
+        if(document.getElementById('miniChart')) this.initMiniChart();
+        if(document.getElementById('followUpChart')) this.initFollowUpChart();
+    },
+
+    createEmptyDB: function() {
+        const months = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+        months.forEach(m => {
+            this.db[m] = {};
+            for (let i=1; i<=31; i++) {
+                this.db[m][i] = { j:'', pa:'', pda:'', pj:'', pdj:'', d:'' };
+            }
+        });
+        this.saveData();
+    },
+
+    saveData: function() {
+        dbRef.set(this.db);
+    },
+
+    login: function() {
+        const u = document.getElementById('user').value.trim();
+        const p = document.getElementById('pass').value.trim();
+        if (u === "Gabriel" && p === "220617") {
+            sessionStorage.setItem('isLoggedInPrivate', 'true');
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app').style.display = 'block';
+            // Animação de entrada
+            setTimeout(() => this.init(), 100);
+        } else {
+            alert("Acesso negado. Apenas família.");
+        }
+    },
+
+    switchTab: function(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(`btn-${tab}`).classList.add('active');
+        document.getElementById(`tab-${tab}`).classList.add('active');
+
+        // Redimensionar gráficos se necessário
+        setTimeout(() => {
+            if(this.chart) this.chart.resize();
+            if(this.miniChart) this.miniChart.resize();
+            if(this.followUpChart) this.followUpChart.resize();
+        }, 50);
+    },
+
+    setMonth: function() {
+        const d = new Date();
+        const currentMonthName = d.toLocaleString('pt-BR', { month: 'long' });
+        const monthFormatted = currentMonthName.charAt(0).toUpperCase() + currentMonthName.slice(1);
+        const select = document.getElementById('monthSelect');
+        if (select) {
+            if (Array.from(select.options).some(o => o.value === monthFormatted)) {
+                select.value = monthFormatted;
+                this.currentMonth = monthFormatted;
+            }
+        }
+        // Atualiza texto da aba de seguimento
+        document.getElementById('followup-month-badge').innerText = monthFormatted;
+    },
+
+    changeMonth: function(val) { 
+        this.currentMonth = val; 
+        this.renderTable(); 
+        this.updateDashboard(); 
+        this.updateFollowUpChart();
+        document.getElementById('followup-month-badge').innerText = val;
+    },
+
+    renderTable: function() {
+        const tbody = document.getElementById('table-body');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const monthData = this.db[this.currentMonth];
+        for (let i=1; i<=31; i++) {
+            const dayData = monthData[i] || { j:'', pa:'', pda:'', pj:'', pdj:'', d:'' };
+            const row = document.createElement('tr');
+            const tdDia = document.createElement('td');
+            tdDia.innerHTML = `<span style="color:var(--primary); font-weight:bold; font-size:1.1rem;">${i}</span>`;
+            row.appendChild(tdDia);
+            ['j', 'pa', 'pda', 'pj', 'pdj', 'd'].forEach(f => {
+                const td = document.createElement('td');
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.value = dayData[f];
+                this.applyColor(td, dayData[f]);
+                input.addEventListener('input', (e) => {
+                    dayData[f] = e.target.value;
+                    this.applyColor(td, e.target.value);
+                    this.saveData();
+                    this.updateDashboard();
+                    this.updateFollowUpChart();
+                });
+                td.appendChild(input); row.appendChild(td);
+            });
+            tbody.appendChild(row);
+        }
+    },
+
+    applyColor: function(cell, val) {
+        cell.className = '';
+        const num = parseInt(val);
+        if (isNaN(num) || val === '') return;
+        if(num < 70) cell.classList.add('cell-low');
+        else if(num > 140) cell.classList.add('cell-high');
+        else cell.classList.add('cell-ok');
+    },
+
+    getChartData: function() {
+        const labels = [], dataPoints = [];
+        const monthData = this.db[this.currentMonth] || {};
+        for (let i=1; i<=31; i++) {
+            labels.push(i);
+            const day = monthData[i] || {};
+            const values = Object.values(day).filter(v => v && v !== '').map(Number);
+            if(values.length > 0) dataPoints.push(Math.round(values.reduce((a,b)=>a+b,0) / values.length));
+            else dataPoints.push(null);
+        }
+        return { labels, dataPoints };
+    },
+
+    // Obtém todos os valores de forma sequencial para o gráfico de seguimento
+    getFlatData: function() {
+        const points = [];
+        const monthData = this.db[this.currentMonth] || {};
+        // Ordem dos campos para montar a linha do tempo
+        const fields = ['j', 'pa', 'pda', 'pj', 'pdj', 'd'];
+        
+        for (let i=1; i<=31; i++) {
+            const day = monthData[i];
+            if(day) {
+                fields.forEach(f => {
+                    if (day[f] && day[f] !== '') {
+                        points.push({ day: i, value: parseInt(day[f]) });
+                    }
+                });
+            }
+        }
+        return points;
+    },
+
+    getLastInput: function() {
+        const monthData = this.db[this.currentMonth] || {};
+        for (let i=31; i>=1; i--) {
+            const day = monthData[i];
+            const fields = ['d', 'pdj', 'pj', 'pda', 'pa', 'j'];
+            for(let f of fields) if(day[f] && day[f] !== '') return parseInt(day[f]);
+        }
+        return null;
+    },
+
+    updateDashboard: function() {
+        const lastVal = this.getLastInput();
+        const valEl = document.getElementById('display-value');
+        const arrEl = document.getElementById('display-arrow');
+        const stEl = document.getElementById('display-status');
+
+        if (lastVal === null) { 
+            valEl.innerText = "---"; arrEl.innerText = "➖"; stEl.innerText = "Sem dados"; 
+            valEl.style.color = "var(--text-muted)"; 
+        }
+        else {
+            valEl.innerText = lastVal;
+            let color, arrow, status;
+            if (lastVal < 70) { color = 'var(--warning)'; arrow = '⬇️'; status = 'Baixa'; }
+            else if (lastVal > 140) { color = 'var(--danger)'; arrow = '⬆️'; status = 'Alta'; }
+            else { color = 'var(--success)'; arrow = '➖'; status = 'Na Meta'; }
+            valEl.style.color = color; arrEl.innerText = arrow; stEl.innerText = status; stEl.style.color = color;
+            // Efeito de brilho no texto
+            valEl.style.textShadow = `0 0 30px ${color}aa`;
+        }
+        this.updateMainChart();
+        this.updateMiniChart();
+        this.updateFollowUpChart(); // Atualiza o novo gráfico também
+    },
+
+    updateMainChart: function() {
+        if (!this.chart) return;
+        const data = this.getChartData();
+        this.chart.data.labels = data.labels;
+        this.chart.data.datasets[0].data = data.dataPoints;
+        this.chart.update('none');
+    },
+
+    updateMiniChart: function() {
+        if (!this.miniChart) return;
+        const start = 100;
+        const end = (this.getLastInput() !== null) ? this.getLastInput() : 100;
+        this.miniChart.data.datasets[0].data = [start, end];
+
+        if(end < start) this.miniChart.data.datasets[0].borderColor = 'var(--warning)';
+        else if(end > start) this.miniChart.data.datasets[0].borderColor = 'var(--danger)';
+        else this.miniChart.data.datasets[0].borderColor = 'var(--success)';
+
+        const miniArrowEl = document.getElementById('mini-arrow-display');
+        if (end < start) miniArrowEl.innerText = "⬇️";
+        else if(end > start) miniArrowEl.innerText = "⬆️";
+        else miniArrowEl.innerText = "➖";
+        this.miniChart.update('none');
+    },
+
+    // --- LÓGICA DO NOVO GRÁFICO DE SEGUIMENTO ---
+    updateFollowUpChart: function() {
+        if (!this.followUpChart) return;
+        const flatData = this.getFlatData();
+        
+        // Atualizar estatísticas
+        let highs = 0, lows = 0, oks = 0;
+        flatData.forEach(p => {
+            if(p.value > 140) highs++;
+            else if(p.value < 70) lows++;
+            else oks++;
+        });
+        document.getElementById('stat-high').innerText = highs;
+        document.getElementById('stat-low').innerText = lows;
+        document.getElementById('stat-ok').innerText = oks;
+
+        // Preparar dados para o gráfico (apenas valores)
+        const dataPoints = flatData.map(d => d.value);
+        
+        this.followUpChart.data.labels = new Array(dataPoints.length).fill(''); // Labels vazios para focar na linha
+        this.followUpChart.data.datasets[0].data = dataPoints;
+        this.followUpChart.update('none');
+    },
+
+    initMainChart: function() {
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(255, 64, 129, 0.6)');
+        gradient.addColorStop(1, 'rgba(213, 0, 249, 0.0)');
+
+        this.chart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: [], datasets: [{ label: 'Glicemia', data: [], borderColor: '#ff80ab', backgroundColor: gradient, borderWidth: 3, pointBackgroundColor: '#fff', pointBorderColor: '#ff4081', pointRadius: 5, pointHoverRadius: 8, fill: true, tension: 0.4, spanGaps: true }] },
+            options: {responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 40, max: 300, grid: { color: 'rgba(255,255,255,0.1)', lineWidth: 1, drawBorder: false }, ticks: { color: '#e1bee7', font: { family: 'Quicksand', size: 12 } } }, x: { grid: { display: false }, ticks: { color: '#e1bee7', font: { family: 'Quicksand', size: 12 } } } } }
+        });
+    },
+
+    initMiniChart: function() {
+        const ctx = document.getElementById('miniChart').getContext('2d');
+        this.miniChart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: ['Base', 'Atual'], datasets: [{ data: [100, 100], borderColor: '#fff', borderWidth: 3, pointBackgroundColor: '#fff', pointBorderColor: '#d500f9', pointRadius: [5, 7], pointHoverRadius: 8, fill: false, tension: 0.3 }] },
+            options: {responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, animation: { duration: 500 }, scales: { y: { min: 0, max: 200, grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false }, ticks: {display: false } }, x: { grid: {display: false }, ticks: {display: false } } } }
+        });
+    },
+
+    initFollowUpChart: function() {
+        const ctx = document.getElementById('followUpChart').getContext('2d');
+        
+        // Gradiente de fundo sutil para dar volume
+        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(255, 255, 255, 0.1)');
+        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        this.followUpChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Glicemia',
+                    data: [],
+                    borderColor: (context) => {
+                        // Lógica para pintar segmentos específicos (Chart.js segment styling)
+                        const ctx = context.chart.ctx;
+                        const index = context.dataIndex;
+                        const value = context.dataset.data[index];
+                        if (!value || isNaN(value)) return '#555';
+                        
+                        // A cor é definida basicamente aqui como fallback, mas a segment vai sobrescrever
+                        return '#fff'; 
+                    },
+                    backgroundColor: gradient,
+                    borderWidth: 4,
+                    pointRadius: 0, // Sem pontos, apenas linha contínua para parecer "onda"
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.4, // Curva suave
+                    segment: {
+                        // Mágica aqui: pinta o segmento entre o ponto anterior e o atual
+                        borderColor: ctx => {
+                            const v0 = ctx.p0.parsed.y;
+                            const v1 = ctx.p1.parsed.y;
+                            // Se o ponto atual ou o anterior for alto
+                            if (v0 > 140 || v1 > 140) return 'var(--danger)';
+                            // Se o ponto atual ou o anterior for baixo
+                            if (v0 < 70 || v1 < 70) return 'var(--warning)';
+                            return 'var(--success)';
+                        }
+                    }
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(26, 5, 36, 0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: 'rgba(255,255,255,0.2)',
+                        borderWidth: 1,
+                        padding: 10,
+                        displayColors: false,
+                        callbacks: {
+                            title: () => 'Medição',
+                            label: (ctx) => `Glicemia: ${ctx.parsed.y} mg/dL`
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        min: 40,
+                        max: 300,
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { display: false } // Esconde números do Y para ficar mais limpo
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { display: false } // Esconde datas do X para focar na linha
+                    }
+                }
+            }
+        });
+    }
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+    if (sessionStorage.getItem('isLoggedInPrivate') === 'true') {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        app.init();
+    }
+});
+</script>
+</body>
+</html>
